@@ -1,0 +1,22 @@
+{
+  "name": "ai-app-factory",
+  "version": "0.1.0",
+  "description": "An AI app production pipeline: turn a plain-language requirement into a validated, deployable web app.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "aaf": "src/cli.ts"
+  },
+  "scripts": {
+    "aaf": "node src/cli.ts",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,6 @@
+# Global options. Add `email you@example.com` inside the braces to get certificate expiry notices.
+{
+}
+
+# One file per app, written by `aaf deploy`.
+import /etc/caddy/sites/*.caddy

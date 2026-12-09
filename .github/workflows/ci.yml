@@ -1,0 +1,56 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # GitHub-hosted runners only.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        node-version: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node-version }}
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      # Offline: no API key, no model calls, no Docker needed.
+      - run: npm test
+
+  template:
+    # Make sure the app template itself installs, type-checks, tests and builds.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Scaffold a sample app from the template
+        run: |
+          node --input-type=module -e '
+            const { scaffold } = await import("./src/scaffold.ts");
+            const { sampleSpec } = await import("./test/helpers.ts");
+            scaffold(sampleSpec(), process.env.RUNNER_TEMP + "/sample-app");
+          '
+      - name: Validate the sample app
+        run: node src/cli.ts validate "$RUNNER_TEMP/sample-app" --sandbox docker
+      - name: Build the production image
+        run: docker build -t sample-app "$RUNNER_TEMP/sample-app"

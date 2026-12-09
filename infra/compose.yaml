@@ -1,0 +1,32 @@
+# Shared entry point for apps deployed with `aaf deploy`.
+# Caddy terminates HTTPS (automatic certificates) and proxies each host to its app container.
+#   docker compose -f infra/compose.yaml up -d
+name: aaf
+
+services:
+  caddy:
+    image: caddy:2
+    container_name: aaf-caddy
+    restart: unless-stopped
+    ports:
+      - "${AAF_HTTP_PORT:-80}:80"
+      - "${AAF_HTTPS_PORT:-443}:443"
+      - "${AAF_HTTPS_PORT:-443}:443/udp"
+    environment:
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+
+networks:
+  default:
+    name: aaf
+
+volumes:
+  caddy_data:
+  caddy_config:
